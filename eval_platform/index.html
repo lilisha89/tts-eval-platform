@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTS 音色评测平台</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--blue:#0052d9;--blue-l:#e8f0ff;--bg:#f5f7fa;--line:#e5e9f0;--text:#1f2733;--muted:#7a8699;--ok:#00a870;--warn:#e8590c;--red:#d54941}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  button,input,select,textarea{font:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 22px 60px}
+  header.top{display:flex;align-items:center;gap:14px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--line)}
+  header.top h1{font-size:19px;margin:0;letter-spacing:.5px}
+  header.top .sub{color:var(--muted);font-size:12px}
+  header.top .sp{flex:1}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--blue-l);color:var(--blue);font-size:12px}
+  .badge.admin{background:#fff1e8;color:var(--warn)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;color:var(--text)}
+  .btn:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{opacity:.9;color:#fff}
+  .btn.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+  .btn.danger{color:var(--red)}
+  nav.tabs{display:flex;gap:6px;margin:16px 0}
+  nav.tabs button{border:0;background:transparent;padding:9px 18px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600}
+  nav.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 5px rgba(20,40,90,.08)}
+  .card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px}
+  .card h3{font-size:13px;margin:18px 0 8px;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:700;color:var(--blue)}
+  .stat .l{font-size:12px;color:var(--muted)}
+  input[type=text],input[type=password],select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  textarea{width:100%;min-height:76px;resize:vertical}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#fafbfc;color:var(--muted);font-weight:600;white-space:nowrap;cursor:pointer}
+  th:hover{color:var(--blue)}
+  td .clip{max-width:260px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:9px;border-radius:99px;background:#eef2f8;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--blue)}
+  .login{max-width:420px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}
+  .login h2{margin:0 0 4px;font-size:20px}
+  .login .tabs2{display:flex;gap:18px;margin:18px 0;border-bottom:1px solid var(--line)}
+  .login .tabs2 button{border:0;background:none;padding:8px 2px;cursor:pointer;color:var(--muted);font-weight:600}
+  .login .tabs2 button.on{color:var(--blue);border-bottom:2px solid var(--blue)}
+  .login label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .login input{width:100%}
+  .login .btn{width:100%;margin-top:18px;padding:10px}
+  .err{color:var(--red);font-size:13px;min-height:20px;margin-top:8px}
+  .toast{position:fixed;right:22px;bottom:22px;background:#1f2733;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:99;opacity:0;transition:.2s}
+  .toast.on{opacity:1}
+  .txtbox{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;white-space:pre-wrap;line-height:1.9;font-size:15px}
+  .focus{display:inline-block;background:#fff7e8;color:#b26a00;padding:2px 10px;border-radius:6px;font-size:12px}
+  .ab{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .abox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+  .abox .h{font-weight:700;margin-bottom:8px}
+  .abox audio{width:100%;height:38px}
+  .abox .lbl{font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
+  .chip.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+  .cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}
+  .cand{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;transition:.15s}
+  .cand:hover{border-color:var(--blue)}
+  .cand.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l);background:#f7faff}
+  .cand .ch{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+  .cand .tag{font-size:12px;color:var(--muted);font-weight:400}
+  .cand audio{width:100%;height:36px}
+  .scores{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .score{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 20px;cursor:pointer;font-weight:600}
+  .score.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .progress{height:8px;border-radius:99px;background:#eef2f8;overflow:hidden;margin:8px 0}
+  .progress i{display:block;height:100%;background:var(--ok)}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .hide{display:none!important}
+  .pill{display:inline-block;padding:1px 8px;border-radius:6px;background:#f1f4f9;font-size:12px;margin:2px 4px 2px 0}
+  .live{font-size:12px;color:var(--ok)}
+  @media(max-width:860px){.ab,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login hide">
+  <h2>TTS 音色评测平台</h2>
+  <div class="muted">登录后对照文本测听 A / B 音频并给出评分</div>
+  <div class="tabs2"><button id="tabLogin" class="on" onclick="switchAuth('login')">登录</button><button id="tabReg" onclick="switchAuth('reg')">注册评测账号</button></div>
+  <div id="authLogin">
+    <label>用户名</label><input id="lgUser" type="text" autocomplete="username">
+    <label>密码</label><input id="lgPwd" type="password" autocomplete="current-password">
+  </div>
+  <div id="authReg" class="hide">
+    <label>用户名</label><input id="rgUser" type="text">
+    <label>显示名（统计表里的评测人）</label><input id="rgName" type="text" placeholder="如：张三">
+    <label>密码（至少 4 位）</label><input id="rgPwd" type="password">
+  </div>
+  <button class="btn primary" id="authBtn" onclick="submitAuth()">登录</button>
+  <div class="err" id="authErr"></div>
+  <div class="muted" style="margin-top:14px;font-size:12px">管理员默认账号 admin / admin123（首次部署后请修改）</div>
+</div>
+
+<div id="appView" class="hide">
+  <header class="top">
+    <h1>TTS 音色评测平台</h1><span class="sub" id="headSub"></span><span class="sp"></span>
+    <span class="badge" id="meBadge"></span>
+    <button class="btn sm" onclick="logout()">退出登录</button>
+  </header>
+  <div class="wrap">
+    <nav class="tabs">
+      <button id="navEval" class="on" onclick="go('eval')">A/B 评分</button>
+      <button id="navBest" onclick="go('best')">选最优</button>
+      <button id="navMos" onclick="go('mos')">MOS 打分</button>
+      <button id="navCmos" onclick="go('cmos')">CMOS 对比</button>
+      <button id="navAdmin" onclick="go('admin')" class="hide">管理后台</button>
+      <button id="navStats" onclick="go('stats')" class="hide">统计与导出</button>
+    </nav>
+
+    <section id="pageEval">
+      <div class="card">
+        <div class="row">
+          <b>对比组</b>
+          <select id="pairSel" onchange="loadTasks()"></select>
+          <span class="sp" style="flex:1"></span>
+          <label class="row" style="gap:5px;font-size:13px"><input type="checkbox" id="showVoice" onchange="renderTask()"> 显示音色名</label>
+          <span class="live" id="evalProgress"></span>
+        </div>
+        <div class="progress"><i id="evalBar" style="width:0%"></i></div>
+      </div>
+      <div class="card" id="taskCard">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0" id="taskTitle">—</h2>
+          <select id="jumpSel" onchange="jumpTask(this.value)" style="max-width:220px"></select>
+        </div>
+        <div style="margin:10px 0"><span class="focus" id="taskFocus"></span></div>
+        <div class="txtbox" id="taskBody"></div>
+        <div class="ab" id="abBox"></div>
+        <h3>综合评分（必选）</h3>
+        <div class="scores" id="scoreBox"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn" onclick="moveTask(-1)">上一题</button>
+          <button class="btn primary" onclick="submitRating()">提交并下一题</button>
+          <button class="btn" onclick="moveTask(1)">下一题</button>
+          <span class="muted" id="savedHint"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageBest" class="hide">
+      <div class="card">
+        <div class="row">
+          <b>选最优任务</b>
+          <span class="muted" style="font-size:12px">每段文本试听全部音色，选出表现最好的一条</span>
+          <span class="sp" style="flex:1"></span>
+          <label class="row" style="gap:5px;font-size:13px"><input type="checkbox" id="bestShowVoice" onchange="renderBest()"> 显示音色名</label>
+          <span class="live" id="bestProgress"></span>
+        </div>
+        <div class="progress"><i id="bestBar" style="width:0%"></i></div>
+      </div>
+      <div class="card" id="bestCard">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0" id="bestTitle">—</h2>
+          <select id="bestJump" onchange="bestIdx=parseInt(this.value,10)||0;renderBest()" style="max-width:220px"></select>
+        </div>
+        <div style="margin:10px 0"><span class="focus" id="bestFocus"></span></div>
+        <div class="txtbox" id="bestBody"></div>
+        <h3>试听全部候选音频，选出最好的一条（必选）</h3>
+        <div id="bestCands"></div>
+        <div class="lbl" style="font-size:12px;color:var(--muted);margin:12px 0 4px">选择理由 / 文字点评（可选）</div>
+        <textarea id="bestComment" placeholder="如：候选 B 的停顿最自然，情绪最贴合…"></textarea>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" onclick="bestMove(-1)">上一题</button>
+          <button class="btn primary" onclick="submitBest()">提交并下一题</button>
+          <button class="btn" onclick="bestMove(1)">下一题</button>
+          <span class="muted" id="bestSaved"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageMos" class="hide">
+      <div class="card">
+        <div class="row">
+          <b>MOS 打分任务</b>
+          <span class="muted" style="font-size:12px">逐条音频按维度打 1-5 分（或自定义量表）</span>
+          <span class="sp" style="flex:1"></span>
+          <select id="mosJump" onchange="mosIdx=parseInt(this.value,10)||0;renderMos()" style="max-width:240px"></select>
+          <span class="live" id="mosProgress"></span>
+        </div>
+        <div class="progress"><i id="mosBar" style="width:0%"></i></div>
+      </div>
+      <div class="card" id="mosCard">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0" id="mosTitle">—</h2><span class="badge" id="mosVoice"></span>
+        </div>
+        <div style="margin:10px 0"><span class="focus" id="mosFocus"></span></div>
+        <div class="txtbox" id="mosBody"></div>
+        <div id="mosAudio" style="margin:12px 0"></div>
+        <h3 id="mosScaleTitle">按维度打分</h3>
+        <div id="mosDims"></div>
+        <div class="lbl" style="font-size:12px;color:var(--muted);margin:12px 0 4px">备注（可选）</div>
+        <textarea id="mosComment" placeholder="可选：对这条音频的补充说明…"></textarea>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" onclick="mosMove(-1)">上一题</button>
+          <button class="btn primary" onclick="submitMos()">提交并下一题</button>
+          <button class="btn" onclick="mosMove(1)">下一题</button>
+          <span class="muted" id="mosSaved"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageCmos" class="hide">
+      <div class="card">
+        <div class="row">
+          <b>CMOS 对比任务</b>
+          <span class="muted" style="font-size:12px">对比两段音频选出更好的，并写主观评测</span>
+          <span class="sp" style="flex:1"></span>
+          <label class="row" style="gap:5px;font-size:13px"><input type="checkbox" id="cmosShowVoice" onchange="renderCmos()"> 显示音色名</label>
+          <select id="cmosJump" onchange="cmosIdx=parseInt(this.value,10)||0;renderCmos()" style="max-width:240px"></select>
+          <span class="live" id="cmosProgress"></span>
+        </div>
+        <div class="progress"><i id="cmosBar" style="width:0%"></i></div>
+      </div>
+      <div class="card" id="cmosCard">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="cmosTitle">—</h2></div>
+        <div style="margin:10px 0"><span class="focus" id="cmosFocus"></span></div>
+        <div class="txtbox" id="cmosBody"></div>
+        <div class="ab">
+          <div class="abox"><div class="h" id="cmosLabelA">音频 A</div><div id="cmosAudioA"></div></div>
+          <div class="abox"><div class="h" id="cmosLabelB">音频 B</div><div id="cmosAudioB"></div></div>
+        </div>
+        <div class="lbl" style="font-size:12px;color:var(--muted);margin:6px 0 4px">哪条更好？（必选）</div>
+        <div class="scores" id="cmosChoices"></div>
+        <div class="lbl" style="font-size:12px;color:var(--muted);margin:12px 0 4px">主观评测（可选）</div>
+        <textarea id="cmosComment" placeholder="如：A 的停顿更自然，但 B 的情绪更贴合…"></textarea>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" onclick="cmosMove(-1)">上一题</button>
+          <button class="btn primary" onclick="submitCmos()">提交并下一题</button>
+          <button class="btn" onclick="cmosMove(1)">下一题</button>
+          <span class="muted" id="cmosSaved"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageAdmin" class="hide">
+      <div class="card">
+        <div class="row"><h2 style="margin:0">实时评测概况</h2><span class="sp" style="flex:1"></span><span class="live" id="liveHint">● 每 5 秒自动刷新</span><button class="btn sm" onclick="loadAdmin()">立即刷新</button></div>
+        <div class="grid" id="adminStats" style="margin-top:12px"></div>
+        <h3>评测员提交进度</h3>
+        <table id="progressTable"></table>
+      </div>
+      <div class="card">
+        <h2>上传评测包生成任务</h2>
+        <div class="muted" style="font-size:12px">上传 zip 包一次性导入文本+音频并生成新任务。包内需含 <code>texts.json</code>（<code>[{"body":"文本","focus":"关注点"}]</code>）或 <code>texts.txt</code>（空行分段），以及 wav 音频，命名 <code>{音色slug}_{文本序号}.wav</code>（序号从 1 开始，可在 audio/ 子目录）。未知音色自动创建。</div>
+        <div class="row" style="margin-top:10px">
+          <input type="file" id="bundleFile" accept=".zip" onchange="document.getElementById('bundleHint').textContent=this.files[0]?this.files[0].name+'（'+(this.files[0].size/1048576).toFixed(1)+'MB）':''">
+          <select id="bundleMode"><option value="replace">替换现有任务</option><option value="append">追加到现有任务</option></select>
+          <select id="bundleKind" onchange="document.getElementById('scalePickWrap').style.display=this.value==='mos'||this.value==='all'?'':'none'">
+            <option value="all">全部任务（A/B+选最优+MOS+CMOS）</option>
+            <option value="mos">仅 MOS 打分</option>
+            <option value="cmos">仅 CMOS 对比</option>
+            <option value="ab">仅 A/B 评分</option>
+            <option value="best">仅选最优</option>
+          </select>
+          <span id="scalePickWrap"><select id="bundleScale"><option value="">默认 MOS 量表</option></select></span>
+          <button class="btn primary" onclick="uploadBundle()">上传并生成</button>
+          <span class="muted" id="bundleHint"></span>
+        </div>
+        <div class="muted" id="bundleResult" style="margin-top:8px;white-space:pre-wrap"></div>
+      </div>
+      <div class="card">
+        <h2>评分量表管理（MOS）</h2>
+        <div class="muted" style="font-size:12px">默认量表含 4 个维度、1-5 分。可自定义维度与分值范围；修改后新建的 MOS 任务使用新量表，历史评分不受影响。</div>
+        <div class="row" style="margin-top:10px">
+          <select id="scaleSel" onchange="fillScaleForm()" style="max-width:260px"></select>
+          <button class="btn sm" onclick="newScale()">新建量表</button>
+          <button class="btn sm" onclick="toggleScale()">启用/停用</button>
+          <span class="muted" id="scaleHint"></span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="scaleName" type="text" placeholder="量表名称" style="width:200px">
+          <span>分值</span>
+          <input id="scaleMin" type="number" value="1" style="width:60px">
+          <span>—</span>
+          <input id="scaleMax" type="number" value="5" style="width:60px">
+          <button class="btn primary sm" onclick="saveScale()">保存量表</button>
+        </div>
+        <div class="lbl" style="font-size:12px;color:var(--muted);margin:10px 0 4px">维度（每行一个，可用 JSON 数组指定 key/name/desc）</div>
+        <textarea id="scaleDims" style="min-height:120px" placeholder='[{"name":"拟人度","desc":"听起来是否像真人自然说话"}]'></textarea>
+      </div>
+      <div class="two">
+        <div class="card">
+          <h2>评分量表导入</h2>
+          <div class="muted" style="font-size:12px">支持粘贴 JSON 数组 <code>[{"body":"文本","focus":"关注点"}]</code>，或按空行分段的纯文本；导入后自动按每个对比组生成任务。</div>
+          <textarea id="scaleInput" style="margin-top:8px;min-height:150px" placeholder="在此粘贴评分量表…"></textarea>
+          <div class="row" style="margin-top:8px">
+            <select id="scaleMode"><option value="replace">替换现有量表</option><option value="append">追加到现有量表</option></select>
+            <button class="btn primary" onclick="importScale()">导入量表</button>
+          </div>
+          <div class="muted" id="scaleHint" style="margin-top:6px"></div>
+        </div>
+        <div class="card">
+          <h2>对比组（A / B 音色）</h2>
+          <div class="row">
+            <input id="pairName" type="text" placeholder="对比组名称" style="width:150px">
+            <select id="pairA"></select><select id="pairB"></select>
+            <button class="btn primary sm" onclick="createPair()">新建</button>
+          </div>
+          <table id="pairTable" style="margin-top:10px"></table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>生成评测音频</h2>
+        <div class="muted" style="font-size:12px">选择量表文本与音色，调用对应 TTS 服务合成 wav（已存在的默认跳过）。会调用付费 API，请确认后再执行。</div>
+        <div class="two" style="margin-top:10px">
+          <div><h3>文本</h3><div id="genTexts" style="max-height:180px;overflow:auto"></div></div>
+          <div><h3>音色</h3><div id="genVoices" style="max-height:180px;overflow:auto"></div></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="row" style="gap:5px"><input type="checkbox" id="genForce"> 覆盖已有音频</label>
+          <button class="btn primary" onclick="generateAudio()">生成</button>
+          <span class="muted" id="genHint"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>用户管理</h2>
+        <div class="row">
+          <input id="newUser" type="text" placeholder="用户名" style="width:130px">
+          <input id="newName" type="text" placeholder="显示名" style="width:130px">
+          <input id="newPwd" type="text" placeholder="初始密码" style="width:120px">
+          <button class="btn sm" onclick="createUser()">新建评测员</button>
+        </div>
+        <table id="userTable" style="margin-top:10px"></table>
+      </div>
+    </section>
+
+    <section id="pageStats" class="hide">
+      <div class="card">
+        <div class="row"><h2 style="margin:0">结果统计</h2><span class="sp" style="flex:1"></span>
+          <button class="btn sm" onclick="downloadFile('/api/export/csv','tts_eval_detail.csv')">导出 CSV</button>
+          <button class="btn sm" onclick="downloadFile('/api/export/best_csv','tts_best_picks.csv')">导出最优 CSV</button>
+          <button class="btn sm" onclick="downloadFile('/api/export/mos_csv','tts_mos_scores.csv')">导出 MOS CSV</button>
+          <button class="btn sm" onclick="downloadFile('/api/export/cmos_csv','tts_cmos_scores.csv')">导出 CMOS CSV</button>
+          <button class="btn sm primary" onclick="downloadFile('/api/export/xlsx','tts_eval_report.xlsx')">导出企微表格 xlsx</button>
+          <button class="btn sm" onclick="copyTsv()">复制 TSV（粘贴到企微表格）</button>
+        </div>
+        <div class="grid" id="statsCards" style="margin-top:12px"></div>
+        <div class="two" style="margin-top:14px">
+          <div><h3>评分档位分布</h3><div id="distBox"></div></div>
+          <div><h3>合成问题频次</h3><div id="issueBox"></div></div>
+        </div>
+        <div class="two" style="margin-top:14px">
+          <div><h3>音色胜负（A/B 更好计胜）</h3><table id="voiceTable"></table></div>
+          <div><h3>按对比组</h3><table id="pairStatTable"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">选最优结果</h2><span class="sp" style="flex:1"></span>
+          <span class="muted" style="font-size:12px">每文本从全部音色中选出最好的一条</span></div>
+        <div class="grid" id="bestStatsCards" style="margin-top:12px"></div>
+        <div class="two" style="margin-top:14px">
+          <div><h3>各音色被选为最优的票数</h3><table id="bestVoiceTable"></table></div>
+          <div><h3>评测员提交进度</h3><table id="bestUserTable"></table></div>
+        </div>
+      </div>
+      <div class="card" style="border-left-color:var(--ok)">
+        <div class="row"><h2 style="margin:0">评测结论与建议</h2><span class="sp" style="flex:1"></span>
+          <button class="btn sm" onclick="loadConclusion()">刷新结论</button>
+          <span class="muted" id="conclusionTime" style="font-size:12px"></span></div>
+        <div id="conclusionText" class="txtbox" style="margin-top:10px">点击「刷新结论」生成…</div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">MOS 打分结果</h2><span class="sp" style="flex:1"></span>
+          <span class="muted" style="font-size:12px">逐维度 1-5 分均值</span></div>
+        <div class="grid" id="mosStatsCards" style="margin-top:12px"></div>
+        <div class="two" style="margin-top:14px">
+          <div><h3>各音色维度均分</h3><table id="mosVoiceTable"></table></div>
+          <div><h3>各维度音色排名</h3><table id="mosDimTable"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">CMOS 对比结果</h2><span class="sp" style="flex:1"></span>
+          <span class="muted" style="font-size:12px">两段音频对比，胜率 = 胜 + 0.5×平</span></div>
+        <div class="grid" id="cmosStatsCards" style="margin-top:12px"></div>
+        <div class="two" style="margin-top:14px">
+          <div><h3>各音色胜率</h3><table id="cmosVoiceTable"></table></div>
+          <div><h3>主观评测摘录</h3><table id="cmosCommentTable"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">打分明细</h2><span class="sp" style="flex:1"></span>
+          <input id="detailSearch" type="text" placeholder="搜索评测人 / 文本 / 点评…" oninput="detailPage=1;renderDetail()" style="width:260px">
+          <span class="muted" id="detailCount"></span>
+        </div>
+        <div style="overflow:auto"><table id="detailTable"></table></div>
+        <div class="pager">
+          <button class="btn sm" onclick="detailFlip(-1)">上一页</button>
+          <span id="detailPageInfo" class="muted"></span>
+          <button class="btn sm" onclick="detailFlip(1)">下一页</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">选最优明细</h2><span class="sp" style="flex:1"></span>
+          <input id="bestSearch" type="text" placeholder="搜索评测人 / 文本 / 音色 / 点评…" oninput="bestDetailPage=1;renderBestDetail()" style="width:280px">
+          <span class="muted" id="bestDetailCount"></span></div>
+        <div style="overflow:auto"><table id="bestDetailTable"></table></div>
+        <div class="pager">
+          <button class="btn sm" onclick="bestDetailFlip(-1)">上一页</button>
+          <span id="bestDetailPageInfo" class="muted"></span>
+          <button class="btn sm" onclick="bestDetailFlip(1)">下一页</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">MOS 打分明细</h2><span class="sp" style="flex:1"></span>
+          <input id="mosDetailSearch" type="text" placeholder="搜索评测人 / 文本 / 音色…" oninput="mosDetailPage=1;renderMosDetail()" style="width:280px">
+          <span class="muted" id="mosDetailCount"></span></div>
+        <div style="overflow:auto"><table id="mosDetailTable"></table></div>
+        <div class="pager">
+          <button class="btn sm" onclick="mosDetailFlip(-1)">上一页</button>
+          <span id="mosDetailPageInfo" class="muted"></span>
+          <button class="btn sm" onclick="mosDetailFlip(1)">下一页</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">CMOS 对比明细</h2><span class="sp" style="flex:1"></span>
+          <input id="cmosDetailSearch" type="text" placeholder="搜索评测人 / 文本 / 音色 / 主观评测…" oninput="cmosDetailPage=1;renderCmosDetail()" style="width:280px">
+          <span class="muted" id="cmosDetailCount"></span></div>
+        <div style="overflow:auto"><table id="cmosDetailTable"></table></div>
+        <div class="pager">
+          <button class="btn sm" onclick="cmosDetailFlip(-1)">上一页</button>
+          <span id="cmosDetailPageInfo" class="muted"></span>
+          <button class="btn sm" onclick="cmosDetailFlip(1)">下一页</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let TOKEN = localStorage.getItem('eval_token') || '';
+let ME = null, CFG = null, PAGE = 'eval';
+let tasks = [], idx = 0, curPair = null;
+let bestTasks = [], bestIdx = 0;
+let mosTasks = [], mosIdx = 0, cmosTasks = [], cmosIdx = 0;
+let scales = [];
+let detailRows = [], detailSort = {key:'id', dir:-1}, detailPage = 1, detailSize = 10;
+let adminTimer = null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+function $(id){return document.getElementById(id);}
+async function api(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  if(TOKEN) headers.Authorization = 'Bearer ' + TOKEN;
+  const r = await fetch(path, Object.assign({}, opts, {headers}));
+  const ct = r.headers.get('content-type')||'';
+  const data = ct.indexOf('json')>=0 ? await r.json() : await r.text();
+  if(!r.ok) throw new Error((data && data.detail) || data || ('HTTP '+r.status));
+  return data;
+}
+function setToken(t){TOKEN=t; if(t) localStorage.setItem('eval_token',t); else localStorage.removeItem('eval_token');}
+function switchAuth(mode){
+  $('tabLogin').classList.toggle('on',mode==='login'); $('tabReg').classList.toggle('on',mode==='reg');
+  $('authLogin').classList.toggle('hide',mode!=='login'); $('authReg').classList.toggle('hide',mode!=='reg');
+  $('authBtn').textContent = mode==='login'?'登录':'注册并登录'; $('authBtn').dataset.mode=mode; $('authErr').textContent='';
+}
+async function submitAuth(){
+  const mode=$('authBtn').dataset.mode||'login'; $('authErr').textContent='';
+  try{
+    const b = mode==='login'
+      ? await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lgUser').value,password:$('lgPwd').value})})
+      : await api('/api/register',{method:'POST',body:JSON.stringify({username:$('rgUser').value,display_name:$('rgName').value,password:$('rgPwd').value})});
+    setToken(b.token); await boot();
+  }catch(e){ $('authErr').textContent = e.message; }
+}
+async function logout(){ try{await api('/api/logout',{method:'POST'});}catch(e){} setToken(''); location.reload(); }
+
+async function boot(){
+  try{ CFG = await api('/api/config'); }catch(e){
+    $('loginView').classList.remove('hide'); $('authErr').textContent='无法连接服务，请先启动 eval_platform/server.py（'+e.message+'）'; return;
+  }
+  ME = null;
+  if(TOKEN){ try{ ME = await api('/api/me'); }catch(e){ setToken(''); } }
+  if(!ME){ $('loginView').classList.remove('hide'); $('appView').classList.add('hide'); return; }
+  $('loginView').classList.add('hide'); $('appView').classList.remove('hide');
+  $('meBadge').textContent = ME.display_name + (ME.role==='admin'?' · 管理员':' · 评测员');
+  $('meBadge').classList.toggle('admin',ME.role==='admin');
+  $('headSub').textContent = CFG.texts.length+' 段量表 · '+CFG.voices.length+' 个音色 · '+CFG.pairs.filter(p=>p.active).length+' 个对比组';
+  const isAdmin = ME.role==='admin';
+  $('navAdmin').classList.toggle('hide',!isAdmin); $('navStats').classList.toggle('hide',!isAdmin);
+  fillPairSelect(); fillAdminSelects();
+  go('eval');
+}
+function go(page){
+  PAGE=page;
+  ['eval','best','mos','cmos','admin','stats'].forEach(p=>{ $('page'+p[0].toUpperCase()+p.slice(1)).classList.toggle('hide',p!==page);
+    const n=$('nav'+p[0].toUpperCase()+p.slice(1)); if(n)n.classList.toggle('on',p===page); });
+  clearInterval(adminTimer);
+  if(page==='eval') loadTasks();
+  if(page==='best') loadBest();
+  if(page==='mos') loadMos();
+  if(page==='cmos') loadCmos();
+  if(page==='admin'){ loadAdmin(); refreshPairs(); loadUsers(); loadScales(); adminTimer=setInterval(loadAdmin,5000); }
+  if(page==='stats') loadStats();
+}
+function fillPairSelect(){
+  const act=CFG.pairs.filter(p=>p.active);
+  $('pairSel').innerHTML = act.length ? act.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('') : '<option value="">（暂无启用的对比组）</option>';
+}
+async function loadTasks(){
+  const pid=$('pairSel').value; if(!pid){ $('taskCard').classList.add('hide'); return; }
+  $('taskCard').classList.remove('hide');
+  try{
+    const d=await api('/api/tasks?pair_id='+encodeURIComponent(pid));
+    curPair=d.pair; tasks=d.tasks||[]; idx=0;
+    const first=tasks.findIndex(t=>!t.score); if(first>0) idx=first;
+    renderTask();
+  }catch(e){ toast(e.message); }
+}
+function renderTask(){
+  if(!tasks.length){ $('taskTitle').textContent='暂无任务'; $('taskBody').textContent='请让管理员导入量表或启用对比组。'; $('abBox').innerHTML=''; $('scoreBox').innerHTML=''; return; }
+  const t=tasks[idx], show=$('showVoice').checked;
+  const done=tasks.filter(x=>x.score).length;
+  $('evalProgress').textContent='已完成 '+done+' / '+tasks.length;
+  $('evalBar').style.width=(done/tasks.length*100)+'%';
+  $('taskTitle').textContent='文本 ' + t.seq + (t.score?' · 已评':'');
+  $('taskFocus').textContent=t.focus||'—';
+  $('taskBody').textContent=t.body;
+  $('jumpSel').innerHTML=tasks.map((x,i)=>'<option value="'+i+'" '+(i===idx?'selected':'')+'>文本 '+x.seq+(x.score?' ✓':'')+'</option>').join('');
+  const voiceName=(n,fb)=>show?esc(n):fb;
+  const card=(side,name,audio,comment,issues)=>{
+    const chips=CFG.issues.map(i=>'<span class="chip '+(issues.indexOf(i)>=0?'on':'')+'" data-v="'+esc(i)+'" onclick="this.classList.toggle(\'on\')">'+esc(i)+'</span>').join('');
+    return '<div class="abox"><div class="h">音频 '+side+' · '+voiceName(name,'（盲测）')+'</div>'+
+      (audio?'<audio controls preload="none" src="'+audio+'"></audio>':'<div class="err">音频缺失，请联系管理员生成</div>')+
+      '<div class="lbl">文字点评</div><textarea id="c'+side+'" placeholder="对音频 '+side+' 的点评…">'+esc(comment||'')+'</textarea>'+
+      '<div class="lbl">合成问题（可多选）</div><div class="chips" id="issues'+side+'">'+chips+'</div></div>';
+  };
+  $('abBox').innerHTML=card('A',t.va_name,t.audio_a,t.comment_a,t.issues_a||[])+
+                       card('B',t.vb_name,t.audio_b,t.comment_b,t.issues_b||[]);
+  $('scoreBox').innerHTML=CFG.scores.map(s=>'<label class="score '+(t.score===s.key?'on':'')+'"><input type="radio" name="score" value="'+s.key+'" '+(t.score===s.key?'checked':'')+' style="display:none" onchange="onScore()">'+esc(s.label)+'</label>').join('');
+  $('savedHint').textContent=t.score?('已保存：'+CFG.scores.find(s=>s.key===t.score).label):'';
+}
+function onScore(){ document.querySelectorAll('#scoreBox .score').forEach(el=>el.classList.toggle('on',el.querySelector('input').checked)); }
+async function submitRating(){
+  const t=tasks[idx]; if(!t) return;
+  const sel=document.querySelector('input[name="score"]:checked');
+  if(!sel){ toast('请先选择综合评分'); return; }
+  const b={task_id:t.task_id,score:sel.value,
+    comment_a:$('cA').value,comment_b:$('cB').value,
+    issues_a:[...document.querySelectorAll('#issuesA .chip.on')].map(x=>x.dataset.v),
+    issues_b:[...document.querySelectorAll('#issuesB .chip.on')].map(x=>x.dataset.v)};
+  try{
+    await api('/api/rating',{method:'POST',body:JSON.stringify(b)});
+    Object.assign(t,{score:b.score,comment_a:b.comment_a,comment_b:b.comment_b,issues_a:b.issues_a,issues_b:b.issues_b});
+    toast('已保存（后台实时更新）');
+    const next=tasks.findIndex((x,i)=>i>idx&&!x.score);
+    const any=tasks.findIndex(x=>!x.score);
+    idx = next>=0?next:(any>=0?any:idx);
+    renderTask();
+  }catch(e){ toast('保存失败：'+e.message); }
+}
+function moveTask(d){ if(!tasks.length)return; idx=Math.max(0,Math.min(tasks.length-1,idx+d)); renderTask(); }
+function jumpTask(i){ idx=parseInt(i,10)||0; renderTask(); }
+
+/* ---------- 选最优 ---------- */
+async function loadBest(){
+  try{
+    const d=await api('/api/best/tasks'); bestTasks=d.tasks||[]; bestIdx=0;
+    const first=bestTasks.findIndex(t=>!t.picked_voice_id); if(first>0)bestIdx=first;
+    renderBest();
+  }catch(e){ toast(e.message); }
+}
+function renderBest(){
+  if(!bestTasks.length){ $('bestTitle').textContent='暂无任务'; $('bestBody').textContent='请让管理员导入量表并生成音频。'; $('bestCands').innerHTML=''; return; }
+  const t=bestTasks[bestIdx], show=$('bestShowVoice').checked;
+  const done=bestTasks.filter(x=>x.picked_voice_id).length;
+  $('bestProgress').textContent='已完成 '+done+' / '+bestTasks.length;
+  $('bestBar').style.width=(done/bestTasks.length*100)+'%';
+  $('bestTitle').textContent='文本 '+t.seq+(t.picked_voice_id?' · 已选':'');
+  $('bestFocus').textContent=t.focus||'—';
+  $('bestBody').textContent=t.body;
+  $('bestJump').innerHTML=bestTasks.map((x,i)=>'<option value="'+i+'" '+(i===bestIdx?'selected':'')+'>文本 '+x.seq+(x.picked_voice_id?' ✓':'')+'</option>').join('');
+  $('bestCands').innerHTML=t.candidates.map(c=>
+    '<label class="cand '+(t.picked_voice_id===c.voice_id?'on':'')+'" data-v="'+c.voice_id+'">'+
+      '<div class="ch"><span>候选 '+esc(c.label)+'</span>'+(show?'<span class="tag">'+esc(c.name)+'</span>':'')+'</div>'+
+      (c.audio?'<audio controls preload="none" src="'+c.audio+'"></audio>':'<div class="err">音频缺失</div>')+
+      '<input type="radio" name="bestpick" value="'+c.voice_id+'" '+(t.picked_voice_id===c.voice_id?'checked':'')+' style="display:none">'+
+    '</label>').join('');
+  document.querySelectorAll('#bestCands .cand').forEach(el=>{
+    el.onclick=()=>{ document.querySelectorAll('#bestCands .cand').forEach(x=>x.classList.remove('on'));
+      el.classList.add('on'); const r=el.querySelector('input'); r.checked=true; };
+  });
+  $('bestComment').value=t.comment||'';
+  $('bestSaved').textContent=t.picked_voice_id?('已保存：'+esc((t.candidates.find(c=>c.voice_id===t.picked_voice_id)||{}).name||'候选')):'';
+}
+function bestMove(d){ if(!bestTasks.length)return; bestIdx=Math.max(0,Math.min(bestTasks.length-1,bestIdx+d)); renderBest(); }
+async function submitBest(){
+  const t=bestTasks[bestIdx]; if(!t) return;
+  const sel=document.querySelector('input[name="bestpick"]:checked') || (t.candidates.length?null:null);
+  const picked=document.querySelector('#bestCands .cand.on');
+  const voiceId=picked?+picked.dataset.v:(sel?+sel.value:0);
+  if(!voiceId){ toast('请先选出表现最好的一条'); return; }
+  try{
+    await api('/api/best/pick',{method:'POST',body:JSON.stringify({text_id:t.text_id,voice_id:voiceId,comment:$('bestComment').value})});
+    Object.assign(t,{picked_voice_id:voiceId,comment:$('bestComment').value});
+    toast('已保存（后台实时更新）');
+    const next=bestTasks.findIndex((x,i)=>i>bestIdx&&!x.picked_voice_id);
+    const any=bestTasks.findIndex(x=>!x.picked_voice_id);
+    bestIdx=next>=0?next:(any>=0?any:bestIdx);
+    renderBest();
+  }catch(e){ toast('保存失败：'+e.message); }
+}
+
+/* ---------- MOS 打分 ---------- */
+async function loadMos(){
+  try{
+    const d=await api('/api/mos/tasks'); mosTasks=d.tasks||[]; mosIdx=0;
+    const first=mosTasks.findIndex(t=>t.mean_score==null); if(first>0)mosIdx=first;
+    renderMos();
+  }catch(e){ toast(e.message); }
+}
+function renderMos(){
+  if(!mosTasks.length){ $('mosTitle').textContent='暂无任务'; $('mosBody').textContent='请让管理员上传量表+音频并生成 MOS 任务。'; $('mosDims').innerHTML=''; return; }
+  const t=mosTasks[mosIdx];
+  const done=mosTasks.filter(x=>x.mean_score!=null).length;
+  $('mosProgress').textContent='已完成 '+done+' / '+mosTasks.length;
+  $('mosBar').style.width=(done/mosTasks.length*100)+'%';
+  $('mosTitle').textContent='文本 '+t.seq+(t.mean_score!=null?' · 已评':'');
+  $('mosVoice').textContent=t.voice_name;
+  $('mosFocus').textContent=t.focus||'—';
+  $('mosBody').textContent=t.body;
+  $('mosAudio').innerHTML=t.audio?'<audio controls preload="none" style="width:100%" src="'+t.audio+'"></audio>':'<div class="err">音频缺失</div>';
+  $('mosScaleTitle').textContent='按维度打分（'+t.scale_name+'，'+t.min_score+'-'+t.max_score+' 分）';
+  const opts=[]; for(let v=t.min_score;v<=t.max_score;v++) opts.push(v);
+  $('mosDims').innerHTML=t.dims.map(d=>{
+    const cur=t.scores[d.key];
+    return '<div class="row" style="margin:8px 0"><b style="width:88px">'+esc(d.name)+'</b>'+
+      '<span class="muted" style="width:200px;font-size:12px">'+esc(d.desc||'')+'</span>'+
+      '<div class="scores" data-dim="'+esc(d.key)+'">'+opts.map(v=>
+        '<button class="score '+(cur===v?'on':'')+'" data-v="'+v+'" onclick="pickMos(this,\''+esc(d.key)+'\','+v+')">'+v+'</button>').join('')+
+      '</div></div>';
+  }).join('');
+  $('mosComment').value=t.comment||'';
+  $('mosSaved').textContent=t.mean_score!=null?('已保存：均分 '+t.mean_score):'';
+}
+function pickMos(btn,key,v){
+  const box=btn.parentNode; box.querySelectorAll('.score').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  mosTasks[mosIdx].scores=mosTasks[mosIdx].scores||{};
+  mosTasks[mosIdx].scores[key]=v;
+}
+function mosMove(d){ if(!mosTasks.length)return; mosIdx=Math.max(0,Math.min(mosTasks.length-1,mosIdx+d)); renderMos(); }
+async function submitMos(){
+  const t=mosTasks[mosIdx]; if(!t) return;
+  try{
+    const d=await api('/api/mos/rating',{method:'POST',body:JSON.stringify({
+      task_id:t.id, scores:t.scores||{}, comment:$('mosComment').value})});
+    Object.assign(t,{mean_score:d.mean_score,comment:$('mosComment').value});
+    toast('已保存：均分 '+d.mean_score);
+    const next=mosTasks.findIndex((x,i)=>i>mosIdx&&x.mean_score==null);
+    const any=mosTasks.findIndex(x=>x.mean_score==null);
+    mosIdx=next>=0?next:(any>=0?any:mosIdx);
+    renderMos();
+  }catch(e){ toast('保存失败：'+e.message); }
+}
+
+/* ---------- CMOS 对比 ---------- */
+async function loadCmos(){
+  try{
+    const d=await api('/api/cmos/tasks'); cmosTasks=d.tasks||[]; cmosIdx=0;
+    const first=cmosTasks.findIndex(t=>!t.choice); if(first>0)cmosIdx=first;
+    renderCmos();
+  }catch(e){ toast(e.message); }
+}
+function renderCmos(){
+  if(!cmosTasks.length){ $('cmosTitle').textContent='暂无任务'; $('cmosBody').textContent='请让管理员上传量表+音频并生成 CMOS 任务。'; $('cmosChoices').innerHTML=''; $('cmosAudioA').innerHTML=''; $('cmosAudioB').innerHTML=''; return; }
+  const t=cmosTasks[cmosIdx], show=$('cmosShowVoice').checked;
+  const done=cmosTasks.filter(x=>x.choice).length;
+  $('cmosProgress').textContent='已完成 '+done+' / '+cmosTasks.length;
+  $('cmosBar').style.width=(done/cmosTasks.length*100)+'%';
+  $('cmosTitle').textContent='文本 '+t.seq+(t.choice?' · 已评':'');
+  $('cmosFocus').textContent=t.focus||'—';
+  $('cmosBody').textContent=t.body;
+  $('cmosLabelA').textContent=show?('A · '+t.voice_a):'音频 A';
+  $('cmosLabelB').textContent=show?('B · '+t.voice_b):'音频 B';
+  $('cmosAudioA').innerHTML=t.audio_a?'<audio controls preload="none" style="width:100%" src="'+t.audio_a+'"></audio>':'<div class="err">音频缺失</div>';
+  $('cmosAudioB').innerHTML=t.audio_b?'<audio controls preload="none" style="width:100%" src="'+t.audio_b+'"></audio>':'<div class="err">音频缺失</div>';
+  $('cmosChoices').innerHTML=t.choices.map(c=>
+    '<button class="score '+(t.choice===c.key?'on':'')+'" onclick="pickCmos(\''+c.key+'\')">'+esc(c.label)+'</button>').join('');
+  $('cmosComment').value=t.comment||'';
+  $('cmosSaved').textContent=t.choice?('已保存：'+(t.choices.find(c=>c.key===t.choice)||{}).label):'';
+}
+function pickCmos(key){
+  cmosTasks[cmosIdx].choice=key;
+  $('cmosChoices').querySelectorAll('.score').forEach((b,i)=>b.classList.toggle('on',cmosTasks[cmosIdx].choices[i].key===key));
+}
+function cmosMove(d){ if(!cmosTasks.length)return; cmosIdx=Math.max(0,Math.min(cmosTasks.length-1,cmosIdx+d)); renderCmos(); }
+async function submitCmos(){
+  const t=cmosTasks[cmosIdx]; if(!t) return;
+  if(!t.choice){ toast('请先选择 A / 一样 / B'); return; }
+  try{
+    await api('/api/cmos/rating',{method:'POST',body:JSON.stringify({
+      task_id:t.id, choice:t.choice, comment:$('cmosComment').value})});
+    Object.assign(t,{comment:$('cmosComment').value});
+    toast('已保存');
+    const next=cmosTasks.findIndex((x,i)=>i>cmosIdx&&!x.choice);
+    const any=cmosTasks.findIndex(x=>!x.choice);
+    cmosIdx=next>=0?next:(any>=0?any:cmosIdx);
+    renderCmos();
+  }catch(e){ toast('保存失败：'+e.message); }
+}
+
+/* ---------- 量表管理 ---------- */
+async function loadScales(){
+  try{
+    const d=await api('/api/admin/scales'); scales=d.scales||[];
+    $('scaleSel').innerHTML=scales.map(s=>'<option value="'+s.id+'">'+esc(s.name)+(s.active?'':'（停用）')+'</option>').join('');
+    const bs=$('bundleScale');
+    bs.innerHTML='<option value="">默认 MOS 量表（全部启用）</option>'+
+      scales.filter(s=>s.active).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+    fillScaleForm();
+  }catch(e){ toast(e.message); }
+}
+function fillScaleForm(){
+  const s=scales.find(x=>String(x.id)===$('scaleSel').value);
+  if(!s){ $('scaleName').value=''; $('scaleDims').value=''; return; }
+  $('scaleName').value=s.name; $('scaleMin').value=s.min_score; $('scaleMax').value=s.max_score;
+  $('scaleDims').value=JSON.stringify(s.dims.map(d=>({name:d.name,key:d.key,desc:d.desc})),null,1);
+}
+function parseScaleDims(){
+  const raw=$('scaleDims').value.trim();
+  if(!raw) throw new Error('请填写维度');
+  if(raw.charAt(0)==='[') return JSON.parse(raw);
+  return raw.split('\n').map(x=>x.trim()).filter(Boolean);
+}
+function newScale(){ $('scaleSel').value=''; $('scaleName').value=''; $('scaleMin').value=1; $('scaleMax').value=5;
+  $('scaleDims').value=JSON.stringify([{name:'拟人度',desc:''},{name:'韵律停顿',desc:''},{name:'语气语调',desc:''},{name:'合成质量',desc:''}],null,1); }
+async function saveScale(){
+  try{
+    const payload={name:$('scaleName').value, min_score:+$('scaleMin').value, max_score:+$('scaleMax').value, dims:parseScaleDims()};
+    if($('scaleSel').value) payload.id=+$('scaleSel').value;
+    await api('/api/admin/scales',{method:'POST',body:JSON.stringify(payload)});
+    $('scaleHint').textContent='已保存'; toast('量表已保存'); await loadScales();
+  }catch(e){ $('scaleHint').textContent='保存失败：'+e.message; }
+}
+async function toggleScale(){
+  if(!$('scaleSel').value){ toast('请先选择量表'); return; }
+  try{ await api('/api/admin/scales/toggle',{method:'POST',body:JSON.stringify({id:+$('scaleSel').value})});
+    toast('已切换'); await loadScales(); }catch(e){ toast(e.message); }
+}
+
+async function loadAdmin(){
+  try{
+    const d=await api('/api/admin/overview');
+    $('adminStats').innerHTML=[
+      ['启用任务',d.task_total],['评测员',d.annotators],['已提交评分',d.ratings],
+      ['完成率',d.completion+'%'],['评分档位','4 档'],['合成问题','6 类']
+    ].map(x=>'<div class="stat"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    $('progressTable').innerHTML='<thead><tr><th>评测员</th><th>提交数</th><th>完成率</th></tr></thead><tbody>'+
+      (d.per_user.length?d.per_user.map(u=>'<tr><td>'+esc(u.name)+'</td><td>'+u.count+'</td><td>'+bar(u.count,d.task_total)+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">暂无提交</td></tr>')+'</tbody>';
+    $('liveHint').textContent='● 实时更新 '+d.updated_at;
+  }catch(e){ $('liveHint').textContent='刷新失败：'+e.message; }
+}
+function bar(n,total){const p=total?Math.min(100,n/total*100):0;return '<div style="min-width:110px">'+n+' / '+total+'<div class="bar"><i style="width:'+p+'%"></i></div></div>';}
+function fillAdminSelects(){
+  const opts=CFG.voices.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'（'+esc(v.vendor)+'）</option>').join('');
+  $('pairA').innerHTML=opts; $('pairB').innerHTML=opts;
+  $('genTexts').innerHTML=CFG.texts.map(t=>'<label style="display:block;font-size:12px"><input type="checkbox" class="gt" value="'+t.id+'" checked> 文本 '+t.seq+' · '+esc(t.body.slice(0,26))+'…</label>').join('');
+  $('genVoices').innerHTML=CFG.voices.map(v=>'<label style="display:block;font-size:12px"><input type="checkbox" class="gv" value="'+v.id+'"> '+esc(v.name)+'</label>').join('');
+}
+async function refreshPairs(){
+  CFG=await api('/api/config'); fillPairSelect(); fillAdminSelects();
+  const rows=CFG.pairs.map(p=>{
+    const a=CFG.voices.find(v=>v.id===p.voice_a),b=CFG.voices.find(v=>v.id===p.voice_b);
+    return '<tr><td>'+esc(p.name)+'</td><td>'+esc(a?a.name:'?')+'</td><td>'+esc(b?b.name:'?')+'</td><td>'+(p.active?'<span class="pill" style="color:#00a870">启用</span>':'<span class="pill">停用</span>')+'</td><td><button class="btn sm" onclick="togglePair('+p.id+')">'+(p.active?'停用':'启用')+'</button></td></tr>';
+  }).join('');
+  $('pairTable').innerHTML='<thead><tr><th>名称</th><th>A 音色</th><th>B 音色</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+async function createPair(){
+  try{ await api('/api/admin/pairs',{method:'POST',body:JSON.stringify({name:$('pairName').value,voice_a:+$('pairA').value,voice_b:+$('pairB').value})});
+    toast('对比组已创建'); await refreshPairs(); }catch(e){ toast(e.message); }
+}
+async function togglePair(id){ try{ await api('/api/admin/pairs/toggle',{method:'POST',body:JSON.stringify({id})}); await refreshPairs(); }catch(e){ toast(e.message); } }
+async function uploadBundle(){
+  const f=$('bundleFile').files[0];
+  if(!f){ toast('请先选择 zip 评测包'); return; }
+  if(!f.name.toLowerCase().endsWith('.zip')){ toast('请选择 .zip 文件'); return; }
+  if(f.size>512*1024*1024){ toast('评测包不能超过 512MB'); return; }
+  $('bundleResult').textContent='正在读取并上传 '+f.name+' …';
+  try{
+    const b64=await new Promise((res,rej)=>{
+      const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f);
+    });
+    const d=await api('/api/admin/bundle/import',{method:'POST',body:JSON.stringify({
+      zip_b64:b64, mode:$('bundleMode').value, kind:$('bundleKind').value,
+      scale_id:$('bundleScale').value||null, name:f.name
+    })});
+    $('bundleResult').textContent='已生成：文本 '+d.texts+' 段 · 音频 '+d.audios+' 条 · 音色 '+d.voices+
+      ' 个（新建 '+d.created_voices+'）· 对比组 '+d.pairs+' 个 · A/B '+d.tasks+' 条 · MOS '+d.mos_tasks+
+      ' 条 · CMOS '+d.cmos_tasks+' 条\n'+(d.hint||'');
+    toast('评测包导入成功');
+    CFG=await api('/api/config'); fillPairSelect(); fillAdminSelects(); await refreshPairs(); loadAdmin();
+  }catch(e){ $('bundleResult').textContent='导入失败：'+e.message; toast('导入失败：'+e.message); }
+}
+async function importScale(){
+  const raw=$('scaleInput').value.trim(); if(!raw){ toast('请先粘贴量表内容'); return; }
+  let payload;
+  if(raw.charAt(0)==='['){ try{ payload={items:JSON.parse(raw)}; }catch(e){ $('scaleHint').textContent='JSON 解析失败：'+e.message; return; } }
+  else payload={tsv:raw};
+  payload.mode=$('scaleMode').value;
+  try{
+    const d=await api('/api/admin/texts/import',{method:'POST',body:JSON.stringify(payload)});
+    $('scaleHint').textContent='已导入 '+d.imported+' 段文本，任务已自动重建';
+    toast('量表导入成功'); CFG=await api('/api/config'); fillPairSelect(); fillAdminSelects(); await refreshPairs();
+  }catch(e){ $('scaleHint').textContent='导入失败：'+e.message; }
+}
+async function generateAudio(){
+  const tids=[...document.querySelectorAll('.gt:checked')].map(x=>+x.value);
+  const vids=[...document.querySelectorAll('.gv:checked')].map(x=>+x.value);
+  if(!tids.length||!vids.length){ toast('请至少选择文本和音色'); return; }
+  if(!confirm('将调用 '+tids.length+' 段 × '+vids.length+' 个音色 = '+(tids.length*vids.length)+' 次 TTS 合成（付费 API），确认继续？')) return;
+  $('genHint').textContent='生成中，请稍候…';
+  try{
+    const d=await api('/api/admin/generate',{method:'POST',body:JSON.stringify({text_ids:tids,voice_ids:vids,force:$('genForce').checked})});
+    $('genHint').textContent='完成：成功 '+d.ok+' / 失败 '+d.fail+(d.fail?'（'+d.results.filter(r=>!r.ok).map(r=>r.file+':'+r.error).slice(0,2).join('；')+'）':'');
+    toast('音频生成完成');
+  }catch(e){ $('genHint').textContent='失败：'+e.message; }
+}
+async function loadUsers(){
+  try{
+    const d=await api('/api/admin/users');
+    $('userTable').innerHTML='<thead><tr><th>用户名</th><th>显示名</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead><tbody>'+
+      d.users.map(u=>'<tr><td>'+esc(u.username)+'</td><td>'+esc(u.display_name)+'</td><td>'+(u.role==='admin'?'管理员':'评测员')+'</td><td>'+esc(u.created_at)+'</td><td>'+
+        '<button class="btn sm" onclick="setRole('+u.id+',\''+(u.role==='admin'?'annotator':'admin')+'\')">'+(u.role==='admin'?'设为评测员':'设为管理员')+'</button> '+
+        '<button class="btn sm" onclick="resetPwd('+u.id+')">重置密码</button></td></tr>').join('')+'</tbody>';
+  }catch(e){ toast(e.message); }
+}
+async function createUser(){
+  try{ await api('/api/admin/users',{method:'POST',body:JSON.stringify({action:'create',username:$('newUser').value,display_name:$('newName').value,password:$('newPwd').value||'123456'})});
+    toast('用户已创建'); loadUsers(); }catch(e){ toast(e.message); }
+}
+async function setRole(id,role){ try{ await api('/api/admin/users',{method:'POST',body:JSON.stringify({action:'role',id,role})}); loadUsers(); }catch(e){ toast(e.message); } }
+async function resetPwd(id){ const p=prompt('输入新密码（至少 4 位）：','123456'); if(!p)return;
+  try{ await api('/api/admin/users',{method:'POST',body:JSON.stringify({action:'reset',id,password:p})}); toast('密码已重置'); }catch(e){ toast(e.message); } }
+
+let OV=null, BEST_OV=null, MOS_OV=null, CMOS_OV=null;
+let bestDetailRows=[], bestDetailPage=1, bestDetailSize=10;
+let mosDetailRows=[], mosDetailPage=1, mosDetailSize=10;
+let cmosDetailRows=[], cmosDetailPage=1, cmosDetailSize=10;
+async function loadStats(){
+  try{
+    OV=await api('/api/admin/overview');
+    $('statsCards').innerHTML=[['启用任务',OV.task_total],['评测员',OV.annotators],['已提交评分',OV.ratings],['完成率',OV.completion+'%']]
+      .map(x=>'<div class="stat"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    const max=Math.max(1,...OV.score_dist.map(s=>s.count));
+    $('distBox').innerHTML=OV.score_dist.map(s=>'<div style="margin:6px 0">'+esc(s.label)+' <b>'+s.count+'</b>'+bar(s.count,max)+'</div>').join('');
+    $('issueBox').innerHTML=OV.issue_freq.map(s=>'<div style="margin:6px 0">'+esc(s.name)+' <b>'+s.count+'</b>'+bar(s.count,Math.max(1,...OV.issue_freq.map(x=>x.count)))+'</div>').join('');
+    $('voiceTable').innerHTML='<thead><tr><th>音色</th><th>更好</th><th>更差</th><th>一样</th></tr></thead><tbody>'+
+      (OV.voice_stats.length?OV.voice_stats.map(v=>'<tr><td>'+esc(v.name)+'</td><td style="color:#00a870">'+v.win+'</td><td style="color:#d54941">'+v.lose+'</td><td>'+v.draw+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">暂无数据</td></tr>')+'</tbody>';
+    $('pairStatTable').innerHTML='<thead><tr><th>对比组</th><th>评分数</th></tr></thead><tbody>'+
+      (OV.per_pair.length?OV.per_pair.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.count+'</td></tr>').join(''):'<tr><td colspan="2" class="muted">暂无数据</td></tr>')+'</tbody>';
+    const bd=await api('/api/admin/best/overview'); BEST_OV=bd;
+    $('bestStatsCards').innerHTML=[['启用文本',bd.task_total],['评测员',bd.annotators],['已选择',bd.picks],['完成率',bd.completion+'%'],['得票最高',(bd.top_voice?bd.top_voice.name+'（'+bd.top_voice.count+'）':'—')]]
+      .map(x=>'<div class="stat"><div class="n" style="font-size:'+(String(x[1]).length>8?'15':'26')+'px">'+esc(x[1])+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    const bmax=Math.max(1,...bd.per_voice.map(v=>v.count));
+    $('bestVoiceTable').innerHTML='<thead><tr><th>音色</th><th>被选为最优</th><th>得票率</th></tr></thead><tbody>'+
+      (bd.per_voice.length?bd.per_voice.map(v=>'<tr><td>'+esc(v.name)+'</td><td style="color:#0052d9">'+v.count+'</td><td>'+bar(v.count,bmax)+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">暂无数据</td></tr>')+'</tbody>';
+    $('bestUserTable').innerHTML='<thead><tr><th>评测员</th><th>提交数</th><th>进度</th></tr></thead><tbody>'+
+      (bd.per_user.length?bd.per_user.map(u=>'<tr><td>'+esc(u.name)+'</td><td>'+u.count+'</td><td>'+bar(u.count,bd.task_total)+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">暂无数据</td></tr>')+'</tbody>';
+    // 评测结论
+    const cc=await api('/api/admin/conclusion');
+    $('conclusionText').textContent=cc.text; $('conclusionTime').textContent='更新于 '+cc.updated_at.slice(11,19);
+    // MOS 统计
+    MOS_OV=await api('/api/admin/mos/overview');
+    $('mosStatsCards').innerHTML=[['MOS 任务',MOS_OV.task_total],['评测员',MOS_OV.annotators],['已评分',MOS_OV.picks],
+      ['完成率',MOS_OV.completion+'%'],['综合均分',MOS_OV.overall],['最高音色',(MOS_OV.top_voice?MOS_OV.top_voice.name:'—')]]
+      .map(x=>'<div class="stat"><div class="n" style="font-size:'+(String(x[1]).length>8?'15':'26')+'px">'+esc(x[1])+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    $('mosVoiceTable').innerHTML='<thead><tr><th>音色</th><th>综合均分</th><th>评分数</th></tr></thead><tbody>'+
+      (MOS_OV.per_voice.length?MOS_OV.per_voice.map(v=>'<tr><td>'+esc(v.name)+'</td><td style="color:#0052d9">'+v.mean+'</td><td>'+v.count+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">暂无数据</td></tr>')+'</tbody>';
+    $('mosDimTable').innerHTML=MOS_OV.per_dim.length?MOS_OV.per_dim.map(d=>
+      '<div style="margin:8px 0"><b>'+esc(d.name)+'</b>'+d.ranking.map((r,i)=>
+        '<div style="font-size:12px;margin:3px 0">'+(i+1)+'. '+esc(r[0])+' <b>'+r[1]+'</b>'+bar(r[1],d.ranking[0][1]||1)+'</div>').join('')+'</div>').join(''):'<span class="muted">暂无数据</span>';
+    // CMOS 统计
+    CMOS_OV=await api('/api/admin/cmos/overview');
+    $('cmosStatsCards').innerHTML=[['CMOS 任务',CMOS_OV.task_total],['评测员',CMOS_OV.annotators],['已对比',CMOS_OV.picks],
+      ['完成率',CMOS_OV.completion+'%'],['最高胜率',(CMOS_OV.top_voice?CMOS_OV.top_voice.name+' '+CMOS_OV.top_voice.win_rate+'%':'—')]]
+      .map(x=>'<div class="stat"><div class="n" style="font-size:'+(String(x[1]).length>8?'15':'26')+'px">'+esc(x[1])+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    $('cmosVoiceTable').innerHTML='<thead><tr><th>音色</th><th>胜</th><th>平</th><th>负</th><th>胜率</th></tr></thead><tbody>'+
+      (CMOS_OV.per_voice.length?CMOS_OV.per_voice.map(v=>'<tr><td>'+esc(v.name)+'</td><td style="color:#00a870">'+v.wins+'</td><td>'+v.ties+'</td><td style="color:#d54941">'+(v.n-v.wins-v.ties)+'</td><td>'+bar(v.win_rate,100)+'</td></tr>').join(''):'<tr><td colspan="5" class="muted">暂无数据</td></tr>')+'</tbody>';
+    const bd2=await api('/api/admin/best/detail'); bestDetailRows=bd2.rows||[]; bestDetailPage=1; renderBestDetail();
+    const md=await api('/api/admin/mos/detail'); mosDetailRows=md.rows||[]; mosDetailPage=1; renderMosDetail();
+    const cd=await api('/api/admin/cmos/detail'); cmosDetailRows=cd.rows||[]; cmosDetailPage=1; renderCmosDetail();
+    $('cmosCommentTable').innerHTML=cmosDetailRows.filter(r=>r.comment).slice(0,5).map(r=>
+      '<div style="margin:6px 0;font-size:12px"><b>'+esc(r.evaluator)+'</b> · '+esc(r.voice_a)+' vs '+esc(r.voice_b)+'：'+esc(r.comment)+'</div>').join('')||'<span class="muted">暂无主观评测</span>';
+    const d=await api('/api/admin/ratings'); detailRows=d.rows||[]; detailPage=1; renderDetail();
+  }catch(e){ toast(e.message); }
+}
+const BEST_DETAIL_COLS=[['id','编号'],['created_at','提交时间'],['evaluator','评测人'],['text_seq','文本'],['voice_name','选为最优'],['voice_vendor','厂商'],['comment','选择理由']];
+function renderBestDetail(){
+  const q=($('bestSearch').value||'').trim().toLowerCase();
+  let rows=bestDetailRows.filter(r=>!q||BEST_DETAIL_COLS.some(c=>String(r[c[0]]||'').toLowerCase().indexOf(q)>=0));
+  const k='id',dir=-1;
+  rows=rows.slice().sort((a,b)=>(a[k]-b[k])*dir);
+  const total=rows.length,pages=Math.max(1,Math.ceil(total/bestDetailSize));bestDetailPage=Math.min(bestDetailPage,pages);
+  const page=rows.slice((bestDetailPage-1)*bestDetailSize,bestDetailPage*bestDetailSize);
+  $('bestDetailCount').textContent='共 '+total+' 条';
+  $('bestDetailPageInfo').textContent='第 '+bestDetailPage+' / '+pages+' 页';
+  $('bestDetailTable').innerHTML='<thead><tr>'+BEST_DETAIL_COLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+
+    (page.length?page.map(r=>'<tr>'+BEST_DETAIL_COLS.map(c=>'<td><span class="clip" title="'+esc(r[c[0]])+'">'+esc(r[c[0]])+'</span></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+BEST_DETAIL_COLS.length+'" class="muted">暂无选最优明细</td></tr>')+'</tbody>';
+}
+function bestDetailFlip(d){bestDetailPage+=d;renderBestDetail();}
+async function loadConclusion(){
+  try{ const c=await api('/api/admin/conclusion');
+    $('conclusionText').textContent=c.text; $('conclusionTime').textContent='更新于 '+c.updated_at.slice(11,19);
+  }catch(e){ toast(e.message); }
+}
+const MOS_DETAIL_COLS=[['id','编号'],['created_at','提交时间'],['evaluator','评测人'],['text_seq','文本'],['voice_name','音色'],['mean_score','均分'],['comment','备注']];
+function renderMosDetail(){
+  const q=($('mosDetailSearch').value||'').trim().toLowerCase();
+  let rows=mosDetailRows.filter(r=>!q||MOS_DETAIL_COLS.some(c=>String(r[c[0]]||'').toLowerCase().indexOf(q)>=0));
+  rows=rows.slice().sort((a,b)=>(b.id-a.id));
+  const total=rows.length,pages=Math.max(1,Math.ceil(total/mosDetailSize));mosDetailPage=Math.min(mosDetailPage,pages);
+  const page=rows.slice((mosDetailPage-1)*mosDetailSize,mosDetailPage*mosDetailSize);
+  $('mosDetailCount').textContent='共 '+total+' 条';
+  $('mosDetailPageInfo').textContent='第 '+mosDetailPage+' / '+pages+' 页';
+  $('mosDetailTable').innerHTML='<thead><tr>'+MOS_DETAIL_COLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+
+    (page.length?page.map(r=>'<tr>'+MOS_DETAIL_COLS.map(c=>'<td><span class="clip" title="'+esc(r[c[0]])+'">'+esc(r[c[0]])+'</span></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+MOS_DETAIL_COLS.length+'" class="muted">暂无 MOS 明细</td></tr>')+'</tbody>';
+}
+function mosDetailFlip(d){mosDetailPage+=d;renderMosDetail();}
+const CMOS_DETAIL_COLS=[['id','编号'],['created_at','提交时间'],['evaluator','评测人'],['text_seq','文本'],['voice_a','音频A'],['voice_b','音频B'],['choice_label','选择'],['comment','主观评测']];
+function renderCmosDetail(){
+  const q=($('cmosDetailSearch').value||'').trim().toLowerCase();
+  let rows=cmosDetailRows.filter(r=>!q||CMOS_DETAIL_COLS.some(c=>String(r[c[0]]||'').toLowerCase().indexOf(q)>=0));
+  rows=rows.slice().sort((a,b)=>(b.id-a.id));
+  const total=rows.length,pages=Math.max(1,Math.ceil(total/cmosDetailSize));cmosDetailPage=Math.min(cmosDetailPage,pages);
+  const page=rows.slice((cmosDetailPage-1)*cmosDetailSize,cmosDetailPage*cmosDetailSize);
+  $('cmosDetailCount').textContent='共 '+total+' 条';
+  $('cmosDetailPageInfo').textContent='第 '+cmosDetailPage+' / '+pages+' 页';
+  $('cmosDetailTable').innerHTML='<thead><tr>'+CMOS_DETAIL_COLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+
+    (page.length?page.map(r=>'<tr>'+CMOS_DETAIL_COLS.map(c=>'<td><span class="clip" title="'+esc(r[c[0]])+'">'+esc(r[c[0]])+'</span></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+CMOS_DETAIL_COLS.length+'" class="muted">暂无 CMOS 明细</td></tr>')+'</tbody>';
+}
+function cmosDetailFlip(d){cmosDetailPage+=d;renderCmosDetail();}
+const DETAIL_COLS=[['id','编号'],['created_at','提交时间'],['evaluator','评测人'],['text_seq','文本'],['pair_name','对比组'],['voice_a','音色 A'],['voice_b','音色 B'],['score_label','评分'],['comment_a','A 点评'],['issues_a','A 问题'],['comment_b','B 点评'],['issues_b','B 问题']];
+function renderDetail(){
+  const q=($('detailSearch').value||'').trim().toLowerCase();
+  let rows=detailRows.filter(r=>!q||DETAIL_COLS.some(c=>String(r[c[0]]||'').toLowerCase().indexOf(q)>=0));
+  const k=detailSort.key,dir=detailSort.dir;
+  rows=rows.slice().sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==='number'&&typeof y==='number'?x-y:String(x||'').localeCompare(String(y||''),'zh'))*dir;});
+  const total=rows.length,pages=Math.max(1,Math.ceil(total/detailSize));detailPage=Math.min(detailPage,pages);
+  const page=rows.slice((detailPage-1)*detailSize,detailPage*detailSize);
+  $('detailCount').textContent='共 '+total+' 条';
+  $('detailPageInfo').textContent='第 '+detailPage+' / '+pages+' 页';
+  $('detailTable').innerHTML='<thead><tr>'+DETAIL_COLS.map(c=>'<th onclick="sortDetail(\''+c[0]+'\')">'+c[1]+(k===c[0]?(dir===1?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+
+    (page.length?page.map(r=>'<tr>'+DETAIL_COLS.map(c=>'<td><span class="clip" title="'+esc(r[c[0]])+'">'+esc(r[c[0]])+'</span></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+DETAIL_COLS.length+'" class="muted">暂无打分明细</td></tr>')+'</tbody>';
+}
+function sortDetail(k){if(detailSort.key===k)detailSort.dir*=-1;else{detailSort.key=k;detailSort.dir=1;}renderDetail();}
+function detailFlip(d){detailPage+=d;renderDetail();}
+async function downloadFile(path,name){
+  try{
+    const r=await fetch(path,{headers:{Authorization:'Bearer '+TOKEN}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('已导出 '+name);
+  }catch(e){toast('导出失败：'+e.message);}
+}
+async function copyTsv(){
+  try{
+    const r=await fetch('/api/export/tsv',{headers:{Authorization:'Bearer '+TOKEN}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    await navigator.clipboard.writeText(await r.text());
+    toast('已复制 TSV，可直接粘贴到企微表格');
+  }catch(e){toast('复制失败：'+e.message);}
+}
+$('authBtn').dataset.mode='login';
+boot();
+</script>
+</body>
+</html>
