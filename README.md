@@ -2,7 +2,7 @@
 
 一个用于 TTS 音色对比评测的 Web 平台。团队成员通过浏览器测听音频、打分、标注问题，管理员实时查看进度与统计结果，并导出到 CSV / Excel（企微表格）。
 
-> **在线预览**：<http://fa54fea492b44372ac6d58b0308f6458.ap-singapore.myide.io>（管理员 `admin / admin123`，登录后请修改密码）
+> **在线预览**：<http://fa54fea492b44372ac6d58b0308f6458.ap-singapore.myide.io>
 >
 > 预览环境由 Cloud Studio 提供，音频不会随代码部署，需在管理页通过「上传评测包」导入文本与 wav 后才能开始评测。
 
